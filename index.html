@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Marketing Strategist</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    let sessionId = crypto.randomUUID();
+    let conversationHistory = [];
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const message = input.value.trim();
+      if (!message) return;
+
+      appendMessage("user", message);
+      input.value = "";
+
+      try {
+        const res = await axios.post("https://arlecc.app.n8n.cloud/webhook-test/chatbot-onboarding", {
+          session_id: sessionId,
+          message: message,
+          conversation_history: conversationHistory
+        });
+
+        const reply = res.data.reply || res.data.main_question || "No response";
+        appendMessage("bot", reply);
+      } catch (error) {
+        console.error(error);
+        appendMessage("bot", "Something went wrong. Please try again.");
+      }
+    }
+
+    function appendMessage(sender, text) {
+      const chatBox = document.getElementById("chatBox");
+      const bubble = document.createElement("div");
+      bubble.className = `p-3 my-2 max-w-lg rounded-xl text-sm whitespace-pre-line text-white ${sender === "user" ? "bg-blue-500 self-end" : "bg-gray-700 self-start"}`;
+      bubble.textContent = text;
+      chatBox.appendChild(bubble);
+      conversationHistory.push({ sender: sender, text: text });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="w-full max-w-2xl p-6 bg-white rounded-2xl shadow-xl flex flex-col">
+    <h1 class="text-2xl font-semibold text-center mb-4">💡 AI Marketing Strategist</h1>
+
+    <div id="chatBox" class="flex-1 overflow-y-auto space-y-2 max-h-[500px] mb-4 flex flex-col"></div>
+
+    <div class="flex gap-2">
+      <textarea id="userInput" rows="2" class="flex-1 p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Type your answer..."></textarea>
+      <button onclick="sendMessage()" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700">Send</button>
+    </div>
+  </div>
+</body>
+</html>
